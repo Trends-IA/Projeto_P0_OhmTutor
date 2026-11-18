@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OhmTutor | Tutor Virtual de Física</title>
+
+    <!-- Folha de estilos -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <main class="app-container">
+
+        <!-- Cabeçalho -->
+        <header class="app-header">
+
+            <div class="tutor-avatar">
+                OT
+            </div>
+
+            <div class="header-info">
+                <h1>OhmTutor</h1>
+                <p>Tutor Virtual de Física</p>
+            </div>
+
+            <div class="status">
+                <span class="status-indicator"></span>
+                Online
+            </div>
+
+        </header>
+
+
+        <!-- Área principal da conversa -->
+        <section class="conversation-panel">
+
+            <div class="chat-messages" id="chat-messages">
+
+                <!-- As mensagens serão inseridas pelo JavaScript -->
+
+            </div>
+
+        </section>
+
+
+        <!-- Área de escrita -->
+        <footer class="chat-footer">
+
+            <form id="chat-form">
+
+                <textarea
+                    id="message-input"
+                    placeholder="Escreve a tua mensagem..."
+                    rows="1"
+                    disabled
+                ></textarea>
+
+                <button
+                    type="submit"
+                    id="send-button"
+                    disabled
+                >
+                    Enviar
+                </button>
+
+            </form>
+
+            <p class="footer-note">
+                OhmTutor — Aprender Física através da reflexão.
+            </p>
+
+        </footer>
+
+    </main>
+
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+
+</body>
+</html>

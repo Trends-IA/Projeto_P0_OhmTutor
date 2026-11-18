@@ -1,0 +1,270 @@
+
+/* =====================================
+   1. CONFIGURAÇÕES GERAIS
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f0f2f5;
+    color: #263238;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+
+/* =====================================
+   2. CONTAINER PRINCIPAL
+===================================== */
+
+.app-container {
+    width: 100%;
+    max-width: 950px;
+    height: 90vh;
+    max-height: 850px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+
+/* =====================================
+   3. CABEÇALHO
+===================================== */
+
+.app-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 25px;
+    background: #173b57;
+    color: #ffffff;
+}
+
+.tutor-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #2e86ab;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 17px;
+}
+
+.header-info h1 {
+    font-size: 21px;
+    margin-bottom: 4px;
+}
+
+.header-info p {
+    font-size: 13px;
+    color: #d5e5ef;
+}
+
+.status {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+}
+
+.status-indicator {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #4ade80;
+}
+
+
+/* =====================================
+   4. ÁREA DE CONVERSAÇÃO
+===================================== */
+
+.conversation-panel {
+    flex: 1;
+    min-height: 0;
+    padding: 25px;
+    overflow-y: auto;
+    background: #f8fafc;
+}
+
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+
+/* =====================================
+   5. MENSAGENS
+===================================== */
+
+.message {
+    max-width: 75%;
+    padding: 14px 18px;
+    border-radius: 14px;
+    line-height: 1.6;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+    animation: aparecer 0.3s ease;
+}
+
+.tutor-message {
+    align-self: flex-start;
+    background: #e5eef5;
+    color: #263746;
+    border-bottom-left-radius: 3px;
+}
+
+.student-message {
+    align-self: flex-end;
+    background: #246b91;
+    color: #ffffff;
+    border-bottom-right-radius: 3px;
+}
+
+.message-label {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    display: block;
+}
+
+
+/* =====================================
+   6. ANIMAÇÃO
+===================================== */
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =====================================
+   7. ÁREA DE ESCRITA
+===================================== */
+
+.chat-footer {
+    padding: 18px 25px 12px;
+    background: #ffffff;
+    border-top: 1px solid #e5e7eb;
+}
+
+#chat-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+#message-input {
+    flex: 1;
+    min-height: 48px;
+    max-height: 130px;
+    resize: none;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    padding: 13px 15px;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+}
+
+#message-input:focus {
+    border-color: #246b91;
+    box-shadow: 0 0 0 2px rgba(36, 107, 145, 0.1);
+}
+
+#send-button {
+    min-height: 48px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 12px;
+    background: #246b91;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#send-button:hover:not(:disabled) {
+    background: #174d6c;
+}
+
+#send-button:disabled,
+#message-input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* =====================================
+   8. RODAPÉ
+===================================== */
+
+.footer-note {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 11px;
+    color: #89939c;
+}
+
+
+/* =====================================
+   9. RESPONSIVIDADE
+===================================== */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 0;
+    }
+
+    .app-container {
+        height: 100vh;
+        max-height: none;
+        border-radius: 0;
+    }
+
+    .app-header {
+        padding: 15px;
+    }
+
+    .conversation-panel {
+        padding: 16px;
+    }
+
+    .chat-footer {
+        padding: 12px;
+    }
+
+    .message {
+        max-width: 90%;
+        font-size: 14px;
+    }
+
+    #send-button {
+        padding: 0 15px;
+    }
+}

@@ -1,0 +1,28 @@
+
+# Credenciais e variáveis de ambiente
+.env
+.env.*
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Cache do Python
+__pycache__/
+*.py[cod]
+
+# Cache e resultados dos testes
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Ficheiros de log
+*.log
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
