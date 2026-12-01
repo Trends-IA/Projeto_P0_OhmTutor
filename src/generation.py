@@ -345,6 +345,7 @@ Não utilizes Markdown.
         ).strip()
 
         analise = json.loads(resultado_limpo)
+        analise.setdefault("possiveis_concecoes_alternativas", [])
 
         # Verificar se o resultado é um dicionário
         if not isinstance(analise, dict):

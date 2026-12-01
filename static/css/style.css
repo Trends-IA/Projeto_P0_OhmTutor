@@ -230,7 +230,49 @@ body {
     color: #89939c;
 }
 
+/* BOTÃO PARA INICIAR UMA NOVA SESSÃO */
 
+.restart-button {
+    display: block;
+    width: fit-content;
+    min-width: 190px;
+    margin: 24px auto;
+    padding: 12px 24px;
+
+    background: #198754;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 10px;
+
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+
+    cursor: pointer;
+
+    box-shadow: 0 3px 8px rgba(25, 135, 84, 0.18);
+
+    transition:
+        background 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.restart-button:hover {
+    background: #146c43;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(25, 135, 84, 0.25);
+}
+
+.restart-button:active {
+    transform: translateY(0);
+}
+
+.restart-button:focus-visible {
+    outline: 3px solid rgba(25, 135, 84, 0.3);
+    outline-offset: 3px;
+}
 /* =====================================
    9. RESPONSIVIDADE
 ===================================== */

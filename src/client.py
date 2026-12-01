@@ -5,7 +5,12 @@ import requests
 
 from pathlib import Path
 from dotenv import load_dotenv
-from openai import OpenAI
+class LLMUnavailableError(RuntimeError):
+    """
+    Indica que nenhum provedor de texto conseguiu responder.
+    """
+    pass
+
 
 
 # ==================================================
@@ -93,6 +98,7 @@ def carregar_configuracoes(provedor=None):
 # ==================================================
 
 def enviar_prompt_openai(prompt, configuracoes=None):
+    from openai import OpenAI
 
     if configuracoes is None:
         configuracoes = carregar_configuracoes("openai")
@@ -123,12 +129,16 @@ def enviar_prompt_openai(prompt, configuracoes=None):
 def enviar_prompt_gemini(prompt, configuracoes=None):
 
     from google import genai
+    from google.genai import types
 
     if configuracoes is None:
         configuracoes = carregar_configuracoes("gemini")
 
     cliente = genai.Client(
-        api_key=configuracoes["api_key"]
+        api_key=configuracoes["api_key"],
+        http_options=types.HttpOptions(
+            timeout=30000
+        )
     )
 
     resposta = cliente.models.generate_content(
@@ -165,7 +175,8 @@ def enviar_prompt_ollama(prompt, configuracoes=None):
     resposta = requests.post(
         url,
         json=dados,
-        timeout=(10, 90)
+        timeout=(10, 120),
+        verify=True
     )
 
     resposta.raise_for_status()
@@ -189,22 +200,24 @@ def enviar_prompt_llm(prompt):
     """
     Envia um prompt utilizando o primeiro provedor disponível.
 
-    Modo auto:
-        Tenta os provedores pela ordem definida em LLM_PROVIDERS.
+    Modo AUTO:
+        Tenta os provedores pela ordem definida em
+        LLM_FALLBACK_ORDER.
 
-    Modo manual:
-        Utiliza exclusivamente LLM_PROVIDER.
+    Modo MANUAL:
+        Utiliza exclusivamente o provedor definido em
+        LLM_PROVIDER.
     """
 
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("O prompt não pode estar vazio.")
 
-    modo = os.getenv("LLM_MODE", "auto").strip().lower()
+    modo = os.getenv("LLM_MODE", "manual").strip().lower()
 
     if modo == "auto":
 
         provedores = os.getenv(
-            "LLM_PROVIDERS",
+            "LLM_FALLBACK_ORDER",
             "ollama,gemini,openai"
         )
 
@@ -227,6 +240,7 @@ def enviar_prompt_llm(prompt):
             f"Modo de seleção de texto não suportado: {modo}"
         )
 
+    # Remove provedores duplicados, preservando a ordem.
     ordem_provedores = list(dict.fromkeys(ordem_provedores))
 
     funcoes_provedores = {
@@ -257,9 +271,9 @@ def enviar_prompt_llm(prompt):
 
             resposta = funcao(prompt, configuracoes)
 
-            if not resposta or not resposta.strip():
+            if not isinstance(resposta, str) or not resposta.strip():
                 raise RuntimeError(
-                    "O modelo devolveu uma resposta vazia."
+                    "O modelo devolveu uma resposta vazia ou inválida."
                 )
 
             logger.info(
@@ -280,11 +294,15 @@ def enviar_prompt_llm(prompt):
                 erro
             )
 
-    raise RuntimeError(
+    logger.error(
+        "Todos os provedores de texto falharam. Detalhes: %s",
+        " | ".join(erros)
+    )
+
+    raise LLMUnavailableError(
         "Nenhum provedor de texto conseguiu responder.\n"
         + "\n".join(erros)
     )
-
 
 # ==================================================
 # CONFIGURAÇÕES DE EMBEDDINGS
@@ -392,6 +410,7 @@ def gerar_embedding_gemini(texto, tarefa, configuracoes=None):
 # ==================================================
 
 def gerar_embedding_openai(texto, tarefa, configuracoes=None):
+    from openai import OpenAI
 
     if configuracoes is None:
         configuracoes = carregar_configuracoes_embedding("openai")
@@ -432,7 +451,8 @@ def gerar_embedding_ollama(texto, tarefa, configuracoes=None):
     resposta = requests.post(
         url,
         json=dados,
-        timeout=(10, 90)
+        timeout=(10, 120),
+        verify=True
     )
 
     resposta.raise_for_status()
@@ -452,6 +472,7 @@ def gerar_embedding_ollama(texto, tarefa, configuracoes=None):
 # ==================================================
 # SELEÇÃO DE PROVEDORES DE EMBEDDINGS
 # ==================================================
+
 
 def gerar_embedding_llm(texto, tarefa="RETRIEVAL_QUERY", provedor=None):
     """
@@ -476,7 +497,7 @@ def gerar_embedding_llm(texto, tarefa="RETRIEVAL_QUERY", provedor=None):
 
     tarefa = tarefa.strip().upper()
 
-    tarefas_validas = {
+    tarefas_validas = { 
         "RETRIEVAL_DOCUMENT",
         "RETRIEVAL_QUERY"
     }
@@ -492,8 +513,7 @@ def gerar_embedding_llm(texto, tarefa="RETRIEVAL_QUERY", provedor=None):
         "ollama": gerar_embedding_ollama
     }
 
-    # Se o provedor for indicado explicitamente,
-    # não haverá mudança silenciosa para outro modelo.
+    # Provedor indicado explicitamente: utilização exclusiva.
     if provedor is not None:
 
         ordem_provedores = [provedor.strip().lower()]
@@ -507,7 +527,7 @@ def gerar_embedding_llm(texto, tarefa="RETRIEVAL_QUERY", provedor=None):
         if modo == "manual":
 
             provedor_manual = os.getenv(
-                "EMBEDDING_PROVIDER", "gemini"
+                "EMBEDDING_PROVIDER", "ollama"
             ).strip().lower()
 
             ordem_provedores = [provedor_manual]
@@ -515,8 +535,8 @@ def gerar_embedding_llm(texto, tarefa="RETRIEVAL_QUERY", provedor=None):
         elif modo == "auto":
 
             provedores = os.getenv(
-                "EMBEDDING_PROVIDERS",
-                "gemini,openai,ollama"
+                "EMBEDDING_FALLBACK_ORDER",
+                "ollama,gemini,openai"
             )
 
             ordem_provedores = [
@@ -562,7 +582,7 @@ def gerar_embedding_llm(texto, tarefa="RETRIEVAL_QUERY", provedor=None):
                 configuracoes
             )
 
-            if not vetor:
+            if vetor is None or len(vetor) == 0:
                 raise RuntimeError(
                     "O provedor devolveu um embedding vazio."
                 )
@@ -600,3 +620,4 @@ def gerar_embedding_llm(texto, tarefa="RETRIEVAL_QUERY", provedor=None):
         "Nenhum provedor de embeddings conseguiu responder.\n"
         + "\n".join(erros)
     )
+

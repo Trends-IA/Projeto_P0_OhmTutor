@@ -19,7 +19,7 @@ PASTA_PROJETO = Path(__file__).resolve().parent
 PASTA_SRC = PASTA_PROJETO / "src"
 
 sys.path.insert(0, str(PASTA_SRC))
-
+from client import LLMUnavailableError
 
 # ============================================
 # 2. IMPORTAR OS MÓDULOS DO TUTOR
@@ -31,9 +31,13 @@ from tutorOhm import (
     iniciar_sessao,
     verificar_continuacao
 )
-
 from embeddings import carregar_embeddings
-
+from registro_interacoes import (
+    inicializar_banco_dados,
+    registar_sessao,
+    registar_interacao,
+    encerrar_sessao as encerrar_sessao_db
+)
 from retrieval import (
     carregar_indice,
     recuperar_contexto
@@ -59,13 +63,33 @@ sessoes_ativas = {}
 
 
 # ============================================
-# 4. CARREGAR OS RECURSOS DO SISTEMA
+# 3.1. TRATAMENTO DE INDISPONIBILIDADE DO LLM
 # ============================================
 
+@app.errorhandler(LLMUnavailableError)
+def tratar_llm_indisponivel(erro):
+
+    app.logger.error(
+        "Os provedores de texto estão indisponíveis."
+    )
+
+    return jsonify({
+        "erro": (
+            "O serviço de apoio à aprendizagem está "
+            "temporariamente indisponível. "
+            "Tenta novamente dentro de alguns instantes."
+        ),
+        "input_enabled": True
+    }), 503
+
+# ============================================
+# 4. CARREGAR OS RECURSOS DO SISTEMA
+# ============================================
+# Inicializar a base de dados
+inicializar_banco_dados()
 dados_guardados = carregar_embeddings(
     PASTA_PROJETO / "data" / "embeddings_lei_ohm.json"
 )
-
 indice = carregar_indice(
     PASTA_PROJETO / "data" / "indice_faiss.bin"
 )
@@ -275,7 +299,9 @@ def api_mensagem():
         pergunta = gerar_pergunta(contexto)
 
         # Criar identificador da sessão
-        id_sessao = str(uuid.uuid4())
+        id_sessao = registar_sessao(
+            f"{session['nome']} {session['apelido']}"
+                                    )
 
         # Guardar os dados da sessão
         sessoes_ativas[id_sessao] = {
@@ -346,6 +372,14 @@ def api_mensagem():
 
         # Gerar feedback pedagógico
         feedback = gerar_feedback(analise)
+        registar_interacao(
+            id_sessao,
+            pergunta,
+            texto,
+            analise,
+            feedback
+
+        )
 
         # Guardar a interação no histórico
         interacao = {
@@ -463,7 +497,7 @@ def api_mensagem():
                     "texto": (
                         "Esta sessão terminou. "
                         "Podes iniciar uma nova sessão."
-                    )
+                        )
                 }
             ],
             "input_enabled": False,
@@ -490,11 +524,16 @@ def api_mensagem():
 # 8. ENCERRAR A SESSÃO
 # ============================================
 
+
 def encerrar_sessao():
 
     id_sessao = session.get("id_sessao")
 
     if id_sessao:
+        # Atualizar o estado da sessão na base de dados
+        encerrar_sessao_db(id_sessao)
+
+        # Remover a sessão da memória
         sessoes_ativas.pop(id_sessao, None)
 
     session.clear()

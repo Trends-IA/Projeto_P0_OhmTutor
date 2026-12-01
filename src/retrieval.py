@@ -30,10 +30,8 @@ def recuperar_contexto(
     """
 
     # Gerar embedding da pergunta com o mesmo provedor do índice
-    vetor_pergunta = gerar_embedding_pergunta(
-        pergunta,
-        provedor="gemini"
-    )
+    vetor_pergunta = gerar_embedding_pergunta(pergunta)
+    
 
     # Converter para matriz NumPy
     vetor_busca = np.array(

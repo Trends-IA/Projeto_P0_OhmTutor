@@ -16,7 +16,7 @@ def carregar_pdf(caminho_pdf):
     '''
     caminho = Path(caminho_pdf)
     if not caminho.exists():
-        raise FileExistsError(
+        raise FileNotFoundError(
             f"Documento não encontrado: {caminho}")
     leitor = PdfReader(caminho)
 
@@ -52,7 +52,7 @@ def extrair_texto(leitor_pdf):
 
 
 
-import re
+
 
 
 def limpar_texto(textos_paginas):
@@ -102,6 +102,21 @@ def dividir_chunks(textos_paginas, chunk_size=1000, chunk_overlap=150):
         list: Lista de chunks com a respetiva página de origem.
     """
 
+    # Validar o tamanho dos chunks
+    if not isinstance(chunk_size, int) or isinstance(chunk_size, bool) or chunk_size <= 0:
+        raise ValueError("chunk_size deve ser um número inteiro positivo.")
+
+    # Validar a sobreposição
+    if (
+        not isinstance(chunk_overlap, int)
+        or isinstance(chunk_overlap, bool)
+        or chunk_overlap < 0
+        or chunk_overlap >= chunk_size
+    ):
+        raise ValueError(
+            "chunk_overlap deve ser um inteiro não negativo e menor que chunk_size."
+        )
+
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
@@ -112,13 +127,11 @@ def dividir_chunks(textos_paginas, chunk_size=1000, chunk_overlap=150):
     chunks = []
 
     for item in textos_paginas:
-
         texto = item["texto"]
 
         segmentos = splitter.split_text(texto)
 
         for segmento in segmentos:
-
             chunks.append({
                 "pagina": item["pagina"],
                 "texto": segmento

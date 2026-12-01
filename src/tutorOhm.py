@@ -33,9 +33,14 @@ def iniciar_sessao(nome, apelido):
     Inicia a sessão de aprendizagem do estudante.
     """
 
+    # Validar os tipos de dados
+    if not isinstance(nome, str) or not isinstance(apelido, str):
+        raise TypeError("O nome e o apelido devem ser textos.")
+
     nome = nome.strip()
     apelido = apelido.strip()
 
+    # Validar campos obrigatórios
     if not nome or not apelido:
         raise ValueError(
             "O nome e o apelido são obrigatórios."
@@ -60,6 +65,10 @@ def verificar_continuacao(escolha):
     ou encerrar a sessão.
     """
 
+    # Validar o tipo de entrada
+    if not isinstance(escolha, str):
+        raise TypeError("A escolha deve ser um texto.")
+
     escolha = escolha.strip().lower()
 
     if escolha in ["sim", "s"]:
@@ -70,4 +79,3 @@ def verificar_continuacao(escolha):
 
     else:
         return "opcao_invalida"
-

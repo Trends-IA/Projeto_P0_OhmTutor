@@ -204,7 +204,7 @@ async function enviarMensagem(texto) {
         console.error("Erro ao enviar mensagem:", erro);
 
         await escreverMensagemTutor(
-            "Ocorreu um problema ao processar a tua mensagem. Tenta novamente."
+            erro.message || "Ocorreu um problema ao processar a tua mensagem. Tenta novamente."
         );
 
         ativarEntrada();
@@ -240,7 +240,7 @@ chatForm.addEventListener("submit", async (evento) => {
     const texto = obterMensagemEstudante();
 
     if (!texto) {
-        return;
+        return; 
     }
 
     adicionarMensagemEstudante(texto);

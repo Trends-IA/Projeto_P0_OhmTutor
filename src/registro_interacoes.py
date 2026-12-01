@@ -1,5 +1,5 @@
-
 import sqlite3
+import os
 from pathlib import Path
 from datetime import datetime
 import uuid
@@ -10,7 +10,12 @@ import json
 BASE_DIR = Path(__file__).resolve().parents[1]
 
 # Definir o caminho da base de dados
-CAMINHO_BANCO = BASE_DIR / "data" / "ohmtutor.db"
+CAMINHO_BANCO = Path(
+    os.getenv(
+        "DATABASE_PATH",
+        str(BASE_DIR / "data" / "ohmtutor.db")
+    )
+)
 
 
 def inicializar_banco_dados():

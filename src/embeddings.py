@@ -10,13 +10,6 @@ def gerar_embedding(texto, provedor=None):
     """
     Transforma um texto num vetor numérico
     utilizando o provedor de embeddings configurado.
-
-    Args:
-        texto (str): Texto que será transformado.
-        provedor (str): Provedor opcional (gemini, openai ou ollama).
-
-    Returns:
-        list: Vetor numérico do texto.
     """
 
     resultado = gerar_embedding_llm(
