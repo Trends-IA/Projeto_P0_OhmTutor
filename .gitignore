@@ -2,6 +2,7 @@
 # Credenciais e variáveis de ambiente
 .env
 .env.*
+!.env.example
 
 # Ambientes virtuais
 .venv/
@@ -26,3 +27,18 @@ htmlcov/
 # Sistema operativo
 .DS_Store
 Thumbs.db
+# Bases de dados e backups
+*.db
+*.sqlite
+*.sqlite3
+*_backup.*
+
+# Arquivos e imagens Docker
+*.tar
+
+# Backups temporários
+*.bak
+*.backup
+
+# Diagnósticos de infraestrutura interna
+tests/diagnostico_llm_interno.py

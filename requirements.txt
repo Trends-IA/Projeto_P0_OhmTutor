@@ -1,0 +1,11 @@
+
+Flask
+gunicorn
+requests
+python-dotenv
+faiss-cpu
+numpy
+pypdf
+langchain-text-splitters
+openai
+google-genai

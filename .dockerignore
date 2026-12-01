@@ -1,0 +1,35 @@
+﻿# Variáveis de ambiente e credenciais
+.env*
+!.env.example
+
+# Ambientes virtuais
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+.ipython/
+
+# Bases de dados e cópias de segurança
+*.db
+*.sqlite
+*.sqlite3
+*_backup.*
+
+# Logs
+*.log
+
+# Ficheiros temporários e do sistema
+.DS_Store
+Thumbs.db
+
+# Ficheiros de distribuição e cópias compactadas
+*.tar
+
+# Ficheiros temporários de teste
+data/teste_escrita.txt
